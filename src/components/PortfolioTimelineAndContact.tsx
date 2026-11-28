@@ -30,17 +30,45 @@ export function PortfolioTimelineAndContact() {
     setFeedback("");
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
-      });
+      const res = await fetch(
+        "https://formsubmit.co/ajax/yahyaennayri370@gmail.com",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            _replyto: email,
+            _subject: subject
+              ? `[Portfolio] ${subject}`
+              : `[Portfolio] Nouveau message de ${name}`,
+            message,
+            _template: "table",
+          }),
+        }
+      );
 
-      const data = await res.json();
-      if (!res.ok) {
+      const data = (await res.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+
+      const isSuccess =
+        res.ok && (data?.success === true || data?.success === "true");
+
+      if (!isSuccess) {
+        const needsActivation = data?.message
+          ?.toLowerCase()
+          .includes("activation");
         setStatus("error");
         setFeedback(
-          data?.error || "Une erreur est survenue. Veuillez réessayer."
+          needsActivation
+            ? "Activation requise : ouvrez yahyaennayri370@gmail.com (vérifiez aussi les Spams) et cliquez sur « Activate Form » dans l'e-mail de FormSubmit, puis réessayez."
+            : data?.message ||
+                "Une erreur est survenue lors de l'envoi. Veuillez réessayer."
         );
         return;
       }
